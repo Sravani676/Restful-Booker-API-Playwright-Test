@@ -4,9 +4,9 @@
  * Create -> Read -> Update -> Partial Update -> Delete
  * Demonstrates all core API operations in a single test flow using test steps
  */
-import { test, expect } from "./fixtures/apiFixtures";
-import { validateBookingMatchesRequest } from "../src/utils/validateBookingRequest";
-import { generateRandomBookingDetails } from "../src/utils/testDataGenerator";
+import { test, expect } from "../fixtures/apiFixtures";
+import { validateBookingMatchesRequest } from "../../src/utils/validateBookingRequest";
+import { generateRandomBookingDetails } from "../../src/utils/testDataGenerator";
 import { faker } from "@faker-js/faker";
 
 /**

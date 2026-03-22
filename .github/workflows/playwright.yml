@@ -1,4 +1,4 @@
-name: Playwright Tests
+name: Playwright API Tests
 on:
   push:
     branches: [ main, master ]
@@ -8,6 +8,11 @@ jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    env:
+      CI: true
+      BASE_URL: ${{ secrets.BASE_URL || 'https://restful-booker.herokuapp.com' }}
+      USER: ${{ secrets.API_USER || 'admin' }}
+      PASSWORD: ${{ secrets.API_PASSWORD || 'password123' }}
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
@@ -19,6 +24,13 @@ jobs:
       run: npx playwright install --with-deps
     - name: Run Playwright tests
       run: npx playwright test
+    - name: Upload Allure Results
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: allure-results
+        path: allure-results/
+        retention-days: 30
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:

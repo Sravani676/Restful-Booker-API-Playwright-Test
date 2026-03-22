@@ -32,8 +32,8 @@ This Restful Booker Playwright API Test Framework is a professionally structured
 ### Supported API Operations
 
 - **Authentication**: Token creation and session management
-- **Booking CRUD**: Create, Read, Update, and Delete operations for bookings
-- **End-to-End Workflows**: Complete booking lifecycle scenarios
+- **E2E Booking Operations**: Complete booking lifecycle (Create → Read → Update → Delete)
+- **Data-Driven Testing**: Execute full E2E scenarios with multiple test datasets from `testData.ts`
 
 ---
 
@@ -145,9 +145,15 @@ New-Item -Path ".env" -ItemType File
 # API Server Configuration
 BASE_URL=https://restful-booker.herokuapp.com
 
-# CI/CD Environment Flag
+# Authentication Credentials
+USER=admin
+PASSWORD=password123
+
+# CI/CD Environment Flag (set to true in CI pipelines)
 CI=false
 ```
+
+**Important**: The `.env` file is used only for local development and is ignored in Git. Each environment variable must be configured separately for different environments.
 
 ### Step 5: Verify Setup
 
@@ -169,10 +175,12 @@ Restful Booker Playwright API Test/
 │  ├─ schemas/                  # Zod validation schemas
 │  └─ utils/                    # Utilities & test data
 ├─ tests/                        # Test specifications
-│  ├─ auth/                     # Authentication tests
-│  ├─ bookings/                 # Booking CRUD tests
-│  ├─ fixtures/                 # Test fixtures
-│  └─ e2e-crud-operations.spec.ts
+│  ├─ auth/
+│  │  └─ createToken.spec.ts    # Authentication token tests
+│  ├─ bookings/
+│  │  ├─ e2e-crud-operations.spec.ts              # Single test data E2E
+│  │  └─ e2e-crud-operations-with-ddt.spec.ts    # Data-driven E2E tests
+│  └─ fixtures/                 # Test fixtures
 ├─ playwright.config.ts         # Playwright configuration
 ├─ package.json                 # Project dependencies
 ├─ .env                         # Environment variables (created by you)
@@ -185,9 +193,79 @@ Restful Booker Playwright API Test/
 |-------|----------|
 | `npm: command not found` | Node.js not installed. Download from [nodejs.org](https://nodejs.org/) |
 | Permission denied errors | Run with `sudo` or adjust folder permissions |
-| `.env` file not found errors | Create `.env` in project root directory |
+| `.env` file not found errors | Create `.env` in project root directory with all required variables |
+| `process.env.USER is undefined` | Ensure `USER` variable is set in `.env` file |
+| `process.env.PASSWORD is undefined` | Ensure `PASSWORD` variable is set in `.env` file |
 | `Playwright browsers not found` | Run `npx playwright install` |
 | Large `node_modules` folder | Normal (150-200MB). Can be reinstalled anytime with `npm install` |
+
+---
+
+## CI/CD Configuration
+
+This project is configured for GitHub Actions to automatically run tests on every push and pull request.
+
+### GitHub Actions Workflow
+
+The workflow is defined in `.github/workflows/playwright.yml` and includes:
+
+- **Automatic Triggers**: Runs on push to `main`/`master` and all pull requests
+- **Environment Setup**: Installs Node.js, dependencies, and Playwright browsers
+- **Test Execution**: Runs full test suite with retry logic (2 retries on CI)
+- **Artifact Uploads**: Collects and uploads both Allure and Playwright reports
+
+### Environment Variables in GitHub Actions
+
+To customize the test execution in CI, configure these environment variables:
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `CI` | `true` | Enables CI-specific behavior (retries, single worker) |
+| `BASE_URL` | `https://restful-booker.herokuapp.com` | API endpoint URL |
+| `USER` | `admin` | Authentication username |
+| `PASSWORD` | `password123` | Authentication password |
+
+### Using GitHub Secrets (Recommended)
+
+For sensitive credentials, use GitHub Secrets instead of hardcoding values:
+
+1. **Navigate to Repository Settings**
+   - Go to your GitHub repository
+   - Settings → Secrets and variables → Actions
+
+2. **Add Secrets**
+   - **API_USER**: Your authentication username
+   - **API_PASSWORD**: Your authentication password
+   - **BASE_URL** (optional): Override default API URL
+
+3. **Access in Workflow**
+   
+   The workflow automatically uses these secrets:
+   ```yaml
+   USER: ${{ secrets.API_USER || 'admin' }}
+   PASSWORD: ${{ secrets.API_PASSWORD || 'password123' }}
+   BASE_URL: ${{ secrets.BASE_URL || 'https://restful-booker.herokuapp.com' }}
+   ```
+
+### Test Reports in GitHub Actions
+
+After test execution, reports are available as artifacts:
+
+1. **Playwright Report** - Standard HTML test report
+   - Available in Actions → Run details → Artifacts → playwright-report
+   
+2. **Allure Results** - Detailed test analytics
+   - Available in Actions → Run details → Artifacts → allure-results
+   - Download and view locally with: `allure serve allure-results/`
+
+### Troubleshooting CI/CD
+
+| Issue | Solution |
+|-------|----------|
+| Tests fail in CI but pass locally | Ensure environment variables are set in workflow or secrets |
+| Authentication errors in CI | Verify `USER` and `PASSWORD` are configured in GitHub Secrets |
+| Missing test reports | Check that test run completed; reports upload on both pass and fail |
+| Slow test execution in CI | Normal - CI runs with single worker for stability; parallelization disabled |
 
 ---
 
@@ -201,12 +279,10 @@ The framework follows a **layered, modular architecture** designed for scalabili
 ┌─────────────────────────────────────────────────────┐
 │         Test Specifications (tests/)                │
 │  ├─ Auth Tests (createToken.spec.ts)               │
-│  ├─ Booking CRUD Tests                             │
-│  │   ├─ createBooking.spec.ts                      │
-│  │   ├─ readBookings.spec.ts                       │
-│  │   ├─ updateBooking.spec.ts                      │
-│  │   └─ deleteBooking.spec.ts                      │
-│  └─ E2E Tests (e2e-crud-operations.spec.ts)        │
+│  └─ E2E Tests (Booking CRUD Operations)            │
+│      ├─ e2e-crud-operations.spec.ts                │
+│      └─ e2e-crud-operations-with-ddt.spec.ts        │
+│         (Data-Driven Testing with validBookings)   │
 └──────────────┬──────────────────────────────────────┘
                │
 ┌──────────────▼──────────────────────────────────────┐
@@ -350,6 +426,65 @@ Data validation and test utilities:
 | **Schemas** | Validate data | Zod |
 | **Utils** | Generate/store test data | Faker.js |
 
+### Data-Driven Testing (DDT)
+
+The framework uses **Data-Driven Testing** to execute comprehensive E2E scenarios with multiple datasets, reducing code duplication and increasing test coverage.
+
+#### How It Works
+
+**File**: `tests/bookings/e2e-crud-operations-with-ddt.spec.ts`
+
+```typescript
+// Iterates over each booking in validBookings array
+for (const booking of validBookings) {
+  test(`should create, read, update and delete booking for ${booking.firstname} ${booking.lastname}`, async ({ apiClient }) => {
+    // Full CRUD operations execute for EACH booking dataset
+    // Test steps:
+    // 1. Create booking
+    // 2. Get booking details
+    // 3. Update booking
+    // 4. Verify updates
+    // 5. Delete booking
+  });
+}
+```
+
+#### Benefits
+
+- **Reduced Code Duplication**: CRUD operations written once, executed multiple times with different data
+- **Increased Coverage**: Each test dataset in `validBookings` creates a complete test case
+- **Easy to Maintain**: Add new test data to `testData.ts` → automatically generates new test cases
+- **Better Reporting**: Allure shows separate test results for each dataset with clear parametrization
+
+#### Test Data Source
+
+Test data comes from `src/utils/testData.ts`:
+
+```javascript
+export const validBookings = [
+  {
+    firstname: "John",
+    lastname: "Doe",
+    totalprice: 500,
+    depositpaid: true,
+    bookingdates: { checkin: "2024-03-01", checkout: "2024-03-05" },
+  },
+  // Additional test datasets...
+];
+```
+
+Each booking object automatically creates a separate parametrized test case in the test output.
+
+#### Test Execution Examples
+
+```bash
+# Run all data-driven tests (one per dataset in validBookings)
+npx playwright test tests/bookings/e2e-crud-operations-with-ddt.spec.ts
+
+# Run with verbose output to see each dataset
+npx playwright test tests/bookings/e2e-crud-operations-with-ddt.spec.ts --verbose
+```
+
 ---
 
 ## Dependencies
@@ -386,11 +521,14 @@ npx playwright test
 # Authentication tests
 npx playwright test tests/auth/
 
-# Booking CRUD tests
-npx playwright test tests/bookings/
+# End-to-end single dataset test
+npx playwright test tests/bookings/e2e-crud-operations.spec.ts
 
-# End-to-end tests
-npx playwright test tests/e2e-crud-operations.spec.ts
+# End-to-end data-driven tests (runs for each test case in validBookings)
+npx playwright test tests/bookings/e2e-crud-operations-with-ddt.spec.ts
+
+# All booking tests
+npx playwright test tests/bookings/
 ```
 
 ### Run Tests with Options
@@ -401,7 +539,7 @@ npx playwright test --ui
 # Debug mode (step through tests)
 npx playwright test --debug
 
-# Verbose output
+# Verbose output (useful for seeing all parametrized test cases)
 npx playwright test --verbose
 
 # Run by name pattern
@@ -411,6 +549,8 @@ npx playwright test -g "booking"
 npx playwright test --reporter=html
 npx playwright test --reporter=allure-playwright
 ```
+
+**Note on Data-Driven Tests**: When running `e2e-crud-operations-with-ddt.spec.ts`, the number of tests executed equals the number of datasets in `validBookings` array from `testData.ts`. Each dataset generates a complete E2E test case with separate reporting.
 
 ### View Test Reports
 
@@ -422,17 +562,89 @@ npx playwright show-report
 allure serve allure-results
 ```
 
+### Accessing Environment Variables in Tests
+
+Environment variables are automatically available in all tests through `process.env`:
+
+```typescript
+// Example from e2e-crud-operations.spec.ts
+const token = await apiClient.createToken(
+  process.env.USER!,      // From .env or GitHub Actions
+  process.env.PASSWORD!   // From .env or GitHub Actions
+);
+```
+
+**Available Variables**:
+- `process.env.BASE_URL` - API server URL
+- `process.env.USER` - Authentication username
+- `process.env.PASSWORD` - Authentication password
+- `process.env.CI` - Boolean indicating CI/CD environment
+
 ---
 
 ## Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
-| Module not found errors | Run `npm install` |
-| Network timeouts | Check API server is accessible at BASE_URL |
-| Test failures | Check `.env` file has correct BASE_URL |
-| Validation errors | Ensure test data matches schema definitions |
-| Allure report empty | Run `npx playwright test` to generate results |
+| Module not found errors | Run `npm install` to install all dependencies |
+| Network timeouts | Check API server is accessible at `BASE_URL` value |
+| Test failures in local | Verify all variables in `.env` file are correctly set |
+| `process.env.USER is undefined` | Check `.env` file has `USER=admin` |
+| `process.env.PASSWORD is undefined` | Check `.env` file has `PASSWORD=password123` |
+| Validation errors | Ensure test data matches schema definitions in `src/schemas/` |
+| Tests pass locally but fail in GitHub Actions | Ensure `API_USER` and `API_PASSWORD` secrets are configured |
+| No test reports available | Allure and Playwright reports are always generated; check Actions artifacts |
+
+---
+
+## Best Practices
+
+### Extending Data-Driven Tests
+
+To add more test cases to the data-driven tests, simply add more booking objects to the `validBookings` array in `src/utils/testData.ts`:
+
+```typescript
+export const validBookings = [
+  {
+    firstname: "John",
+    lastname: "Doe",
+    totalprice: 500,
+    depositpaid: true,
+    bookingdates: { checkin: "2024-03-01", checkout: "2024-03-05" },
+    additionalneeds: "Breakfast"
+  },
+  // Add more booking objects here
+  {
+    firstname: "Jane",
+    lastname: "Smith",
+    totalprice: 750,
+    depositpaid: false,
+    bookingdates: { checkin: "2024-04-01", checkout: "2024-04-07" },
+    additionalneeds: "Wifi"
+  },
+];
+```
+
+Each object automatically creates a new parametrized test case that runs the complete E2E workflow.
+
+### Test Organization
+
+- **Single Dataset Tests**: Use `e2e-crud-operations.spec.ts` for testing specific scenarios with hardcoded data
+- **Data-Driven Tests**: Use `e2e-crud-operations-with-ddt.spec.ts` for comprehensive coverage with multiple datasets
+- **Auth Tests**: Keep authentication tests separate in `tests/auth/` for isolated token generation testing
+
+### When to Use Data-Driven Testing
+
+✅ **Use DDT when**:
+- Testing the same workflow with different data inputs
+- You want to maximize test coverage with minimal code
+- You need to validate edge cases with multiple datasets
+- You want clear parametrized reporting in Allure
+
+❌ **Avoid DDT when**:
+- Tests have completely different logic
+- You need independent setup/teardown per test
+- Test dependencies require specific ordering
 
 ---
 
