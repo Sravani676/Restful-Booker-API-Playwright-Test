@@ -4,30 +4,33 @@ A comprehensive, modular API testing framework built with Playwright for automat
 
 ## Table of Contents
 
-- [Introduction](#introduction)
-- [Prerequisites](#prerequisites)
-- [Project Initialization](#project-initialization)
+- [About the Project](#about-the-project)
+- [Built With](#built-with)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Usage](#usage)
+- [Reports](#reports)
 - [Project Architecture](#project-architecture)
-- [Running Tests](#running-tests)
-- [Dependencies](#dependencies)
 - [Troubleshooting](#troubleshooting)
 
 ---
 
-## Introduction
+## About the Project
 
-This Restful Booker Playwright API Test Framework is a professionally structured, modular testing solution designed to automate API testing for the Restful Booker service. Built on Playwright's powerful API testing capabilities, it combines best practices in test automation with modern tooling for data validation, test report generation, and maintainability.
+The Restful Booker Playwright API Test Framework is a professionally structured, modular testing solution designed to automate API testing for the Restful Booker service. Built on Playwright's powerful API testing capabilities, it combines best practices in test automation with modern tooling for data validation, test report generation, and maintainability.
 
-### What This Framework Provides
+### Key Features
 
 - **Modular Architecture**: Cleanly separated concerns between API handlers, utilities, schemas, and tests
 - **Schema Validation**: Zod-based runtime validation for all API requests and responses
 - **Dynamic Test Data**: Faker.js integration for generating realistic, randomized test data
-- **Comprehensive Reporting**: Allure reports with detailed test steps, attachments, and failure analysis
+- **Comprehensive Reporting**: Allure and Playwright reports with detailed test steps, attachments, and failure analysis
 - **Reusable Fixtures**: Pre-built test fixtures for common API setup and teardown operations
 - **Type Safety**: Full TypeScript support with type definitions for all major dependencies
-- **CI/CD Ready**: Configured for seamless integration with continuous integration pipelines
+- **CI/CD Ready**: Configured for seamless integration with continuous integration pipelines (GitHub Actions)
 - **Extensible Design**: Easy to add new test suites, endpoints, and validation schemas
+- **Data-Driven Testing**: Execute comprehensive E2E scenarios with multiple test datasets
 
 ### Supported API Operations
 
@@ -37,17 +40,48 @@ This Restful Booker Playwright API Test Framework is a professionally structured
 
 ---
 
-## Prerequisites
+## Built With
+
+The framework uses the following key technologies and dependencies:
+
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| **Playwright** | ^1.58.2 | API testing framework |
+| **TypeScript** | ^5.x | Type-safe JavaScript |
+| **Zod** | ^4.3.6 | Schema validation |
+| **Faker.js** | ^10.3.0 | Test data generation |
+| **Allure Reporter** | ^3.6.0 | Advanced test reporting |
+| **dotenv** | ^17.3.1 | Environment configuration |
+| **Node.js** | v18+ | JavaScript runtime |
+| **npm** | v9+ | Package manager |
+
+### Complete Dependencies
+
+```json
+{
+  "devDependencies": {
+    "@faker-js/faker": "^10.3.0",
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^25.5.0",
+    "ajv": "^8.18.0",
+    "allure-playwright": "^3.6.0",
+    "dotenv": "^17.3.1",
+    "zod": "^4.3.6"
+  }
+}
+```
+
+---
+
+## Getting Started
+
+Follow this guide to set up the project on your local machine.
+
+### Prerequisites
 
 Before setting up this project, ensure your system meets the following requirements.
 
-### System Requirements
-
-- **Operating System**: Windows, macOS, or Linux
-- **Memory**: Minimum 2GB RAM (4GB+ recommended)
-- **Storage**: At least 500MB free disk space
-
-### Required Software
+#### Required Software
 
 | Tool | Version | Purpose | Installation |
 |------|---------|---------|--------------|
@@ -56,19 +90,14 @@ Before setting up this project, ensure your system meets the following requireme
 | **Git** | v2.0 or higher | Version control | [git-scm.com](https://git-scm.com/) |
 | **Visual Studio Code** | Latest | Recommended IDE | [code.visualstudio.com](https://code.visualstudio.com/) |
 
-### Optional Tools
+#### Optional Tools
 
 - **Allure CLI** - For enhanced report generation
   ```bash
   npm install -g allure-commandline
   ```
 
-### Network Requirements
-
-- Access to https://restful-booker.herokuapp.com (the API being tested)
-- Stable internet connection for npm package installation
-
-### Verify Installation
+#### Verify Installation
 
 Check that all prerequisites are installed correctly:
 
@@ -86,23 +115,21 @@ git --version
 # Expected: git version 2.x.x or higher
 ```
 
----
-
-## Project Initialization
+### Installation
 
 Follow these steps to set up the project on your local machine.
 
-### Step 1: Clone the Repository
+#### Step 1: Clone the Repository
 
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone https://github.com/Sravani676/Restful-Booker-API-Playwright-Test.git
 
 # Navigate to the project directory
 cd "Restful Booker Playwright API Test"
 ```
 
-### Step 2: Install Dependencies
+#### Step 2: Install Dependencies
 
 ```bash
 # Install all npm packages
@@ -115,11 +142,9 @@ This command installs all required packages:
 - `zod` - Schema validation
 - `allure-playwright` - Test reporting
 - `dotenv` - Environment configuration
-- Others (see [Dependencies](#dependencies) section)
+- Others (see [Built With](#built-with) section)
 
-**Installation time**: 2-5 minutes depending on internet speed
-
-### Step 3: Install Playwright Browsers
+#### Step 3: Install Playwright Browsers
 
 ```bash
 # Install browser binaries required by Playwright
@@ -128,16 +153,9 @@ npx playwright install
 
 Downloads minimal browser binaries for API testing (~50MB).
 
-### Step 4: Configure Environment Variables
+#### Step 4: Configure Environment Variables
 
-Create a `.env` file in the project root directory with the following content:
-
-```bash
-# Create .env file (Windows PowerShell)
-New-Item -Path ".env" -ItemType File
-
-# Or use your preferred text editor and add:
-```
+Create a `.env` file in the project root directory:
 
 **`.env` file content:**
 
@@ -153,9 +171,9 @@ PASSWORD=password123
 CI=false
 ```
 
-**Important**: The `.env` file is used only for local development and is ignored in Git. Each environment variable must be configured separately for different environments.
+**Important**: The `.env` file is used only for local development and is ignored in Git.
 
-### Step 5: Verify Setup
+#### Step 5: Verify Setup
 
 ```bash
 # List installed packages
@@ -165,7 +183,7 @@ npm list
 npx playwright test --list
 ```
 
-### Project Structure After Initialization
+#### Project Structure After Installation
 
 ```
 Restful Booker Playwright API Test/
@@ -187,7 +205,7 @@ Restful Booker Playwright API Test/
 └─ README.md                    # This file
 ```
 
-### Troubleshooting Initialization
+#### Installation Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
@@ -199,24 +217,156 @@ Restful Booker Playwright API Test/
 | `Playwright browsers not found` | Run `npx playwright install` |
 | Large `node_modules` folder | Normal (150-200MB). Can be reinstalled anytime with `npm install` |
 
+### Usage
+
+#### Run All Tests
+
+```bash
+npm test
+# or
+npx playwright test
+```
+
+#### Run Specific Test Suites
+
+```bash
+# Authentication tests
+npx playwright test tests/auth/
+
+# End-to-end single dataset test
+npx playwright test tests/bookings/e2e-crud-operations.spec.ts
+
+# End-to-end data-driven tests (runs for each test case in validBookings)
+npx playwright test tests/bookings/e2e-crud-operations-with-ddt.spec.ts
+
+# All booking tests
+npx playwright test tests/bookings/
+```
+
+#### Access Environment Variables in Tests
+
+Environment variables are automatically available in all tests through `process.env`:
+
+```typescript
+// Example from e2e-crud-operations.spec.ts
+const token = await apiClient.createToken(
+  process.env.USER!,      // From .env or GitHub Actions
+  process.env.PASSWORD!   // From .env or GitHub Actions
+);
+```
+
+**Available Variables**:
+- `process.env.BASE_URL` - API server URL
+- `process.env.USER` - Authentication username
+- `process.env.PASSWORD` - Authentication password
+- `process.env.CI` - Boolean indicating CI/CD environment
+
+#### Data-Driven Testing
+
+When running `e2e-crud-operations-with-ddt.spec.ts`, the number of tests executed equals the number of datasets in `validBookings` array from `testData.ts`. Each dataset generates a complete E2E test case with separate reporting.
+
+```typescript
+// From e2e-crud-operations-with-ddt.spec.ts
+// Iterates over each booking in validBookings array
+for (const booking of validBookings) {
+  test(`should create, read, update and delete booking for ${booking.firstname} ${booking.lastname}`, async ({ apiClient }) => {
+    // Full CRUD operations execute for EACH booking dataset
+  });
+}
+```
+
 ---
 
-## CI/CD Configuration
+## Reports
 
-This project is configured for GitHub Actions to automatically run tests on every push and pull request.
+### Playwright HTML Report
 
-### GitHub Actions Workflow
+The default Playwright reporter generates a comprehensive HTML report with detailed test execution information.
+
+#### View Playwright Report
+
+```bash
+# View the most recent test run report
+npx playwright show-report
+
+# Or manually navigate to: playwright-report/index.html
+```
+
+#### Report Contents
+
+- Test execution timeline
+- Pass/fail status for each test
+- Test duration and performance metrics
+- Playwright-generated screenshots and videos
+- Detailed error messages and stack traces
+
+### Allure Reports
+
+Allure provides advanced test analytics with better visualization, trends, and detailed reporting capabilities.
+
+#### Generate and View Allure Report
+
+```bash
+# After running tests (allure results are auto-generated)
+allure serve allure-results
+```
+
+The command above:
+1. Processes all test results in `allure-results/` directory
+2. Generates HTML report
+3. Opens report in default browser automatically
+
+#### View Allure Report Manually
+
+```bash
+# Generate report to directory
+allure generate allure-results -o allure-report --clean
+
+# Serve the generated report
+allure open allure-report
+```
+
+#### Allure Report Features
+
+- **Test History**: View pass/fail trends over multiple test runs
+- **Behavior**: Organize tests by features and user stories
+- **Suites**: Group tests by test suite and file
+- **Timeline**: Visualize test execution order and duration
+- **Attachments**: View screenshots, logs, and custom attachments
+- **Severity**: Filter tests by priority (blocker, critical, normal, minor, trivial)
+- **Tags and Labels**: Advanced filtering by custom metadata
+- **Flaky Tests**: Identify unreliable tests that sometimes pass/fail
+
+#### Report Locations
+
+After running tests:
+- **Playwright Report**: `playwright-report/` directory
+- **Allure Results**: `allure-results/` directory (raw data)
+- **Generated Allure Report**: `allure-report/` directory (after running allure generate)
+
+#### CI/CD Report Artifacts
+
+In GitHub Actions, reports are automatically uploaded as artifacts after each test run:
+
+1. **Playwright Report**
+   - Available in: Actions → Run details → Artifacts → playwright-report
+   
+2. **Allure Results**
+   - Available in: Actions → Run details → Artifacts → allure-results
+   - Download and view locally with: `allure serve allure-results/`
+
+#### GitHub Actions Workflow Configuration
 
 The workflow is defined in `.github/workflows/playwright.yml` and includes:
 
 - **Automatic Triggers**: Runs on push to `main`/`master` and all pull requests
 - **Environment Setup**: Installs Node.js, dependencies, and Playwright browsers
 - **Test Execution**: Runs full test suite with retry logic (2 retries on CI)
-- **Artifact Uploads**: Collects and uploads both Allure and Playwright reports
+- **Report Handling**: Collects and uploads both Allure and Playwright reports
 
-### Environment Variables in GitHub Actions
+#### Environment Variables in GitHub Actions
 
-To customize the test execution in CI, configure these environment variables:
+To customize test execution in CI, configure these environment variables:
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
@@ -225,7 +375,7 @@ To customize the test execution in CI, configure these environment variables:
 | `USER` | `admin` | Authentication username |
 | `PASSWORD` | `password123` | Authentication password |
 
-### Using GitHub Secrets (Recommended)
+#### Using GitHub Secrets (Recommended)
 
 For sensitive credentials, use GitHub Secrets instead of hardcoding values:
 
@@ -247,25 +397,15 @@ For sensitive credentials, use GitHub Secrets instead of hardcoding values:
    BASE_URL: ${{ secrets.BASE_URL || 'https://restful-booker.herokuapp.com' }}
    ```
 
-### Test Reports in GitHub Actions
-
-After test execution, reports are available as artifacts:
-
-1. **Playwright Report** - Standard HTML test report
-   - Available in Actions → Run details → Artifacts → playwright-report
-   
-2. **Allure Results** - Detailed test analytics
-   - Available in Actions → Run details → Artifacts → allure-results
-   - Download and view locally with: `allure serve allure-results/`
-
-### Troubleshooting CI/CD
+#### Reports Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
-| Tests fail in CI but pass locally | Ensure environment variables are set in workflow or secrets |
-| Authentication errors in CI | Verify `USER` and `PASSWORD` are configured in GitHub Secrets |
-| Missing test reports | Check that test run completed; reports upload on both pass and fail |
-| Slow test execution in CI | Normal - CI runs with single worker for stability; parallelization disabled |
+| `allure: command not found` | Install globally: `npm install -g allure-commandline` |
+| No allure-results generated | Ensure `allure-playwright` is installed: `npm install --save-dev allure-playwright` |
+| Report generation fails | Check that allure-results directory exists and contains .json files |
+| No test reports in GitHub Actions | Check that test run completed; reports upload on both pass and fail |
+| Old reports still showing | Delete `allure-report/` directory and regenerate: `allure generate allure-results -o allure-report --clean` |
 
 ---
 
@@ -278,47 +418,47 @@ The framework follows a **layered, modular architecture** designed for scalabili
 ```
 ┌─────────────────────────────────────────────────────┐
 │         Test Specifications (tests/)                │
-│  ├─ Auth Tests (createToken.spec.ts)               │
-│  └─ E2E Tests (Booking CRUD Operations)            │
-│      ├─ e2e-crud-operations.spec.ts                │
+│  ├─ Auth Tests (createToken.spec.ts)                │
+│  └─ E2E Tests (Booking CRUD Operations)             │
+│      ├─ e2e-crud-operations.spec.ts                 │
 │      └─ e2e-crud-operations-with-ddt.spec.ts        │
-│         (Data-Driven Testing with validBookings)   │
+│         (Data-Driven Testing with validBookings)    │
 └──────────────┬──────────────────────────────────────┘
                │
 ┌──────────────▼──────────────────────────────────────┐
-│      Test Fixtures & Setup (fixtures/)             │
-│  ├─ API Client setup                               │
-│  ├─ Authentication context                         │
-│  └─ Helper methods                                 │
+│      Test Fixtures & Setup (fixtures/)              │
+│  ├─ API Client setup                                │
+│  ├─ Authentication context                          │
+│  └─ Helper methods                                  │
 └──────────────┬──────────────────────────────────────┘
                │
 ┌──────────────▼──────────────────────────────────────┐
-│      API Layer (src/api/)                          │
-│  ├─ requestHandler.ts                              │
-│  │   ├─ HTTP request execution                     │
-│  │   ├─ Header management                          │
-│  │   └─ Token handling                             │
-│  └─ endpoints.ts                                   │
-│      ├─ Route definitions                          │
-│      └─ API path constants                         │
+│      API Layer (src/api/)                           │
+│  ├─ requestHandler.ts                               │
+│  │   ├─ HTTP request execution                      │
+│  │   ├─ Header management                           │
+│  │   └─ Token handling                              │
+│  └─ endpoints.ts                                    │
+│      ├─ Route definitions                           │
+│      └─ API path constants                          │
 └──────────────┬──────────────────────────────────────┘
                │
 ┌──────────────▼──────────────────────────────────────┐
-│   Validation & Utilities (src/schemas/, utils/)    │
-│  ├─ Schemas (src/schemas/)                         │
-│  │   ├─ auth.schema.ts                             │
-│  │   ├─ booking.schema.ts                          │
-│  │   └─ validateBookingRequest.ts                  │
-│  └─ Utils (src/utils/)                             │
-│      ├─ testDataGenerator.ts (Faker.js)            │
-│      ├─ testData.ts (static fixtures)              │
-│      └─ booking.json (sample data)                 │
+│   Validation & Utilities (src/schemas/, utils/)     │
+│  ├─ Schemas (src/schemas/)                          │
+│  │   ├─ auth.schema.ts                              │
+│  │   ├─ booking.schema.ts                           │
+│  │   └─ validateBookingRequest.ts                   │
+│  └─ Utils (src/utils/)                              │
+│      ├─ testDataGenerator.ts (Faker.js)             │
+│      ├─ testData.ts (static fixtures)               │
+│      └─ booking.json (sample data)                  │
 └──────────────┬──────────────────────────────────────┘
                │
         ┌──────▼────────┐
         │  Playwright   │
         │  Test Core    │
-        └────────────────┘
+        └───────────────┘
 ```
 
 ### Architecture Layers
@@ -486,168 +626,6 @@ npx playwright test tests/bookings/e2e-crud-operations-with-ddt.spec.ts --verbos
 ```
 
 ---
-
-## Dependencies
-
-The framework uses the following key packages:
-
-```json
-{
-  "devDependencies": {
-    "@faker-js/faker": "^10.3.0",   // Realistic test data generation
-    "@playwright/test": "^1.58.2",  // Core testing framework
-    "@types/node": "^25.5.0",       // Node.js type definitions
-    "ajv": "^8.18.0",               // JSON schema validator
-    "allure-playwright": "^3.6.0",  // Test reporting
-    "dotenv": "^17.3.1",            // Environment configuration
-    "zod": "^4.3.6"                 // Schema validation
-  }
-}
-```
-
----
-
-## Running Tests
-
-### Run All Tests
-```bash
-npm test
-# or
-npx playwright test
-```
-
-### Run Specific Test Suite
-```bash
-# Authentication tests
-npx playwright test tests/auth/
-
-# End-to-end single dataset test
-npx playwright test tests/bookings/e2e-crud-operations.spec.ts
-
-# End-to-end data-driven tests (runs for each test case in validBookings)
-npx playwright test tests/bookings/e2e-crud-operations-with-ddt.spec.ts
-
-# All booking tests
-npx playwright test tests/bookings/
-```
-
-### Run Tests with Options
-```bash
-# Interactive UI mode
-npx playwright test --ui
-
-# Debug mode (step through tests)
-npx playwright test --debug
-
-# Verbose output (useful for seeing all parametrized test cases)
-npx playwright test --verbose
-
-# Run by name pattern
-npx playwright test -g "booking"
-
-# Report generation
-npx playwright test --reporter=html
-npx playwright test --reporter=allure-playwright
-```
-
-**Note on Data-Driven Tests**: When running `e2e-crud-operations-with-ddt.spec.ts`, the number of tests executed equals the number of datasets in `validBookings` array from `testData.ts`. Each dataset generates a complete E2E test case with separate reporting.
-
-### View Test Reports
-
-```bash
-# Playwright HTML Report
-npx playwright show-report
-
-# Allure Report (if installed globally)
-allure serve allure-results
-```
-
-### Accessing Environment Variables in Tests
-
-Environment variables are automatically available in all tests through `process.env`:
-
-```typescript
-// Example from e2e-crud-operations.spec.ts
-const token = await apiClient.createToken(
-  process.env.USER!,      // From .env or GitHub Actions
-  process.env.PASSWORD!   // From .env or GitHub Actions
-);
-```
-
-**Available Variables**:
-- `process.env.BASE_URL` - API server URL
-- `process.env.USER` - Authentication username
-- `process.env.PASSWORD` - Authentication password
-- `process.env.CI` - Boolean indicating CI/CD environment
-
----
-
-## Troubleshooting
-
-| Issue | Solution |
-|-------|----------|
-| Module not found errors | Run `npm install` to install all dependencies |
-| Network timeouts | Check API server is accessible at `BASE_URL` value |
-| Test failures in local | Verify all variables in `.env` file are correctly set |
-| `process.env.USER is undefined` | Check `.env` file has `USER=admin` |
-| `process.env.PASSWORD is undefined` | Check `.env` file has `PASSWORD=password123` |
-| Validation errors | Ensure test data matches schema definitions in `src/schemas/` |
-| Tests pass locally but fail in GitHub Actions | Ensure `API_USER` and `API_PASSWORD` secrets are configured |
-| No test reports available | Allure and Playwright reports are always generated; check Actions artifacts |
-
----
-
-## Best Practices
-
-### Extending Data-Driven Tests
-
-To add more test cases to the data-driven tests, simply add more booking objects to the `validBookings` array in `src/utils/testData.ts`:
-
-```typescript
-export const validBookings = [
-  {
-    firstname: "John",
-    lastname: "Doe",
-    totalprice: 500,
-    depositpaid: true,
-    bookingdates: { checkin: "2024-03-01", checkout: "2024-03-05" },
-    additionalneeds: "Breakfast"
-  },
-  // Add more booking objects here
-  {
-    firstname: "Jane",
-    lastname: "Smith",
-    totalprice: 750,
-    depositpaid: false,
-    bookingdates: { checkin: "2024-04-01", checkout: "2024-04-07" },
-    additionalneeds: "Wifi"
-  },
-];
-```
-
-Each object automatically creates a new parametrized test case that runs the complete E2E workflow.
-
-### Test Organization
-
-- **Single Dataset Tests**: Use `e2e-crud-operations.spec.ts` for testing specific scenarios with hardcoded data
-- **Data-Driven Tests**: Use `e2e-crud-operations-with-ddt.spec.ts` for comprehensive coverage with multiple datasets
-- **Auth Tests**: Keep authentication tests separate in `tests/auth/` for isolated token generation testing
-
-### When to Use Data-Driven Testing
-
-✅ **Use DDT when**:
-- Testing the same workflow with different data inputs
-- You want to maximize test coverage with minimal code
-- You need to validate edge cases with multiple datasets
-- You want clear parametrized reporting in Allure
-
-❌ **Avoid DDT when**:
-- Tests have completely different logic
-- You need independent setup/teardown per test
-- Test dependencies require specific ordering
-
----
-
 ## Additional Resources
 
 - [Playwright Documentation](https://playwright.dev/)
@@ -655,11 +633,3 @@ Each object automatically creates a new parametrized test case that runs the com
 - [Faker.js Data Generation](https://fakerjs.dev/)
 - [Allure Report](https://docs.qameta.io/allure/)
 - [Restful Booker API](https://restful-booker.herokuapp.com/)
-
----
-
-## License
-
-ISC
-
-**Last Updated**: March 2026
